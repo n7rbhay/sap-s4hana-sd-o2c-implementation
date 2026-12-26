@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style></head><body><title>Sahyadri O2C Command Center</title>
+<meta name="claude:search" content="Interactive SAP S/4HANA SD order-to-cash portfolio project. Run a sales order through pricing, credit check, delivery, billing and FI postings, explore configuration and test scripts.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* layout: dark hero band with flow rail; tabbed workspace below */
+:root{--bg:#f2f5f9;--card:#fff;--ink:#0e1f33;--mute:#56687d;--line:#d5dee8;--acc:#1257d6;--onacc:#fff;--hot:#a65f00;--ok:#0d7a52;--bad:#b3261e;--soft:#e8effb;
+--d:'Space Grotesk',system-ui,sans-serif;--b:'IBM Plex Sans',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a121d;--card:#111c2b;--ink:#e6eef8;--mute:#93a6bd;--line:#24364d;--acc:#6ea0ff;--onacc:#08101c;--hot:#f0b04a;--ok:#45c996;--bad:#ff8a80;--soft:#172842;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a121d;--card:#111c2b;--ink:#e6eef8;--mute:#93a6bd;--line:#24364d;--acc:#6ea0ff;--onacc:#08101c;--hot:#f0b04a;--ok:#45c996;--bad:#ff8a80;--soft:#172842;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--b)}
+.w{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:#0c2340;color:#eef4ff;padding-block:40px 28px}
+h1{font:700 clamp(30px,5.5vw,52px)/1.08 var(--d);margin:8px 0 12px;text-wrap:balance}
+header p{max-width:62ch;color:#b9cbe6;margin:0}
+.eye{font:600 12px var(--m);letter-spacing:.08em;color:#f0b04a;text-transform:uppercase}
+.rail{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;font:600 12px var(--m)}
+.rail span{border:1px solid #3c5a85;border-radius:4px;padding:6px 10px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+nav .w{display:flex;overflow-x:auto;gap:2px}
+nav a{padding:13px 12px;text-decoration:none;color:var(--mute);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+main{padding-block:26px 60px}h2{font:700 24px var(--d);margin:0 0 4px}h3{font:700 16px var(--d);margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0;margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:10px}
+select,input,textarea{display:block;width:100%;font:14px var(--b);padding:8px;margin-top:3px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+button{font:600 14px var(--b);padding:9px 14px;border-radius:5px;border:1px solid var(--acc);background:var(--acc);color:var(--onacc);cursor:pointer}
+button.g{background:transparent;color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code,.mono{font-family:var(--m);font-size:.92em}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:14px}
+.step{border:1px dashed var(--line);border-radius:7px;padding:10px;background:var(--card);text-align:left;color:var(--mute);font-size:12px}
+.step b{display:block;font:700 14px var(--d);color:var(--ink)}
+.step.done{border:1px solid var(--ok);background:var(--card)}.step.done em{color:var(--ok)}
+.step.blk{border:2px solid var(--bad)}.step.blk em{color:var(--bad)}
+.step.next{border:2px solid var(--acc)}.step em{font:600 12px var(--m);font-style:normal;display:block}
+.msg{padding:10px 12px;border-radius:6px;background:var(--soft);margin:0 0 14px}.msg.bad{border:1px solid var(--bad)}
+.kpi{font:700 26px var(--d);font-variant-numeric:tabular-nums}
+.tree button{display:block;margin:4px 0;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tree button[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
+.pill{font:600 11px var(--m);padding:2px 7px;border-radius:20px;border:1px solid currentColor}
+.md h1{font-size:22px;margin:0 0 10px}.md h2{font-size:16px;margin:18px 0 8px}.md p{max-width:68ch}
+.docnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+@media(prefers-reduced-motion:no-preference){.step.done{animation:p .4s}@keyframes p{from{transform:translateY(5px)}}}
+</style>
+<header><div class="w">
+<div class="eye">SAP S/4HANA Sales and Distribution · Portfolio project</div>
+<h1>One sales order, from price list to posted payment</h1>
+<p>Sahyadri Home Appliances is a fictional Pune manufacturer. Place an order below and watch the configuration decide the price, the credit hold, the tax and the ledger accounts. <span id="by"></span></p>
+<div class="rail"><span>VA01 Order</span><span>Credit check</span><span>VL01N Delivery</span><span>601 Goods issue</span><span>VF01 Billing</span><span>F-28 Payment</span></div>
+</div></header>
+<nav><div class="w" id="nav"></div></nav>
+<main class="w" id="main"></main>
+<script>
+const OWNER="Nirbhay Lambote";
+const DOCS={"02-Configuration-Guides/01-Enterprise-Structure-Setup.md": "# 01. Enterprise structure setup\n\nCompany: **Sahyadri Home Appliances Ltd** (fictional), Pune. Scope: domestic B2B sales of kitchen and cooling appliances.\n\n## Design decisions\n- One company code and one sales organisation, because all sales are booked by one legal entity.\n- Two distribution channels, so dealer and online prices can differ.\n- Two divisions, so kitchen and cooling revenue can be reported separately.\n\n## Create the units\n| Unit | Key | Description | T-code |\n|---|---|---|---|\n| Company code | SH01 | Sahyadri Home Appliances | OX02 |\n| Controlling area | SH01 | Sahyadri controlling | OX06 |\n| Sales organisation | SHSO | India domestic sales | OVX5 |\n| Distribution channel | 10 / 20 | Dealer / Online | OVXI |\n| Division | 10 / 20 | Kitchen / Cooling | OVXB |\n| Plant | SH01 | Pune plant | OX10 |\n| Storage location | FG01 | Finished goods | OX09 |\n| Shipping point | SPPU | Pune dispatch | OVXD |\n\n## Assign the units\n| Assignment | T-code |\n|---|---|\n| Company code to controlling area | OKKP |\n| Sales organisation to company code | OVX3 |\n| Distribution channel to sales organisation | OVXK |\n| Division to sales organisation | OVXA |\n| Sales area (SHSO / channel / division) | OVXG |\n| Plant to company code | OX18 |\n| Sales organisation and channel to plant | OVX6 |\n| Shipping point to plant | OVXC |\n| Shipping point determination | OVL2 |\n\n## Verify\nRun the consistency check, then create a test order in VA01 and confirm that plant and shipping point default on the item.\n", "02-Configuration-Guides/02-Business-Partner-Customer-Master.md": "# 02. Business Partner and customer master\n\nIn S/4HANA, customers are maintained as **Business Partners** (transaction `BP`). Customer-Vendor Integration creates the customer record behind it.\n\n## Roles\n| Role | Purpose | Key data |\n|---|---|---|\n| Business Partner (general) | Identity | Name, address, GSTIN |\n| FLCU00 | FI customer | Reconciliation account 12100000, payment terms |\n| FLCU01 | Sales customer | Sales area, pricing, shipping, billing |\n| UKM000 | Credit management | Credit limit per segment |\n\n## Setup steps\n1. Define BP grouping `SHDL` (dealers) and its number range.\n2. Map the grouping to a customer account group in CVI settings.\n3. Activate synchronisation from Business Partner to Customer.\n4. Create the BP with the roles above.\n\n## Fields that drive later steps\n| Field | Value | Drives |\n|---|---|---|\n| Customer pricing procedure | 1 | Pricing procedure determination |\n| Account assignment group | 01 Domestic | Revenue account (VKOA) |\n| Region | MH or KA | CGST + SGST, or IGST |\n| Partner functions | SP, SH, BP, PY | Sold-to, ship-to, bill-to, payer |\n", "02-Configuration-Guides/03-Pricing-Procedure-Condition-Technique.md": "# 03. Pricing procedure and condition technique\n\nCustom pricing procedure **ZSHS01**, built bottom up: condition table, access sequence, condition type, procedure, determination.\n\n## Procedure (V/08)\n| Step | Type | Description | From | Stat. | Account key |\n|---|---|---|---|---|---|\n| 10 | PPR0 | List price | | | ERL |\n| 20 | K004 | Material discount | 10 | | ERS |\n| 30 | K007 | Customer discount | 10 | | ERS |\n| 40 | KF00 | Freight | | | ERF |\n| 50 | | Net value (subtotal) | | | |\n| 60 | JOCG | Central GST 9% | 50 | | JOC |\n| 70 | JOSG | State GST 9% | 50 | | JOS |\n| 80 | JOIG | Integrated GST 18% | 50 | | JOI |\n| 90 | | Total amount | | | |\n| 100 | PCIP | Internal price (cost) | | Yes | |\n\nThe 18% rate is a demonstration value. Check the current GST rate for each HSN code before real use.\n\n## Determination (OVKK)\n| Sales area | Document proc. | Customer proc. | Procedure | Condition type |\n|---|---|---|---|---|\n| SHSO / 10 / 10 and 20 | A | 1 | ZSHS01 | PPR0 |\n\n## Related transactions\n- `V/06` condition types, `V/07` access sequences, `V/08` procedures.\n- `VK11` condition records.\n\n## How to troubleshoot\nIn VA01, open the item's Conditions tab and choose **Analysis**. It shows which access found a record and why others failed.\n", "02-Configuration-Guides/04-SD-FI-Account-Determination-VKOA.md": "# 04. SD-FI account determination (VKOA)\n\nAt billing release, SD finds the G/L account with procedure **KOFI00**, account determination type **KOFI**.\n\n## Inputs\nChart of accounts, sales organisation, customer account assignment group, material account assignment group and account key.\n\n## Maintained records\n| Table | Customer AAG | Material AAG | Key | G/L account |\n|---|---|---|---|---|\n| 001 | 01 Domestic | 01 Kitchen | ERL | 41000100 Kitchen sales |\n| 001 | 01 Domestic | 02 Cooling | ERL | 41000200 Cooling sales |\n| 001 | 02 Export | 01 Kitchen | ERL | 41000900 Export sales |\n| 001 | 02 Export | 02 Cooling | ERL | 41000900 Export sales |\n| 005 | any | any | ERS | 42000100 Sales discounts |\n| 005 | any | any | ERF | 43000100 Freight income |\n\nThe access sequence checks the most specific table first and stops at the first hit.\n\n## Accounts that do not come from VKOA\n| Posting | Set up in | Account |\n|---|---|---|\n| CGST / SGST / IGST output | OB40 (keys JOC, JOS, JOI) | 22000100 / 200 / 300 |\n| Customer receivable | BP reconciliation account | 12100000 |\n| Cost of goods sold at goods issue | OBYC, GBB-VAX | 51000100 |\n| Finished goods stock | OBYC, BSX | 13400000 |\n\n## Troubleshoot\nIn VF02, choose **Environment > Account determination analysis**.\n", "03-Functional-Specs/FS-Custom-Sales-Order-Credit-Block-Report.md": "# Functional spec: Sales Order Credit Block Report\n\nID: FS-SD-001. Type: custom report `ZSD_CREDIT_BLOCK`. Status: draft for review.\n\n## Business need\nThe credit controller needs one daily list of orders held for credit, with the exposure that explains each hold.\n\n## Selection screen\nSales organisation (mandatory), customer, order date range, credit status.\n\n## Output\n| Column | Source |\n|---|---|\n| Sales order, type, date | VBAK-VBELN, AUART, ERDAT |\n| Customer and name | VBAK-KUNNR, BP name |\n| Net value and currency | VBAK-NETWR, WAERK |\n| Overall credit status | VBAK-CMGST |\n| Credit limit | UKMBP_CMS_SGM |\n| Exposure | SAP Credit Management released API |\n\n## Logic\n1. Select orders where overall credit status is **B** (not approved) or **C** (partly released).\n2. Add the customer's limit and current exposure.\n3. Calculate over-limit amount = exposure + order value - limit.\n4. Sort by over-limit amount, largest first.\n\n## Behaviour\n- Double-click an order to open VA03.\n- Authorisation check on sales organisation.\n- Export to spreadsheet.\n\n## Open points for the developer\nConfirm the exposure API and CDS views available in the target release.\n"};
+const CUST={mum:{n:"Mumbai Metro Retail",city:"Mumbai",st:"MH",disc:5,limit:500000,exp:120000},
+pune:{n:"Pune Kitchen Mart",city:"Pune",st:"MH",disc:2,limit:150000,exp:110000},
+blr:{n:"Bengaluru Cool Living",city:"Bengaluru",st:"KA",disc:4,limit:800000,exp:200000}};
+const MAT={mx:{n:"MX500 Mixer Grinder",price:4200,cost:2900,freight:150,aag:"01",md:0},
+ic:{n:"IC200 Induction Cooktop",price:2800,cost:1900,freight:150,aag:"01",md:0},
+ac:{n:"AC15 Split Air Conditioner 1.5 T",price:34000,cost:26000,freight:600,aag:"02",md:2}};
+const $=s=>document.querySelector(s),inr=v=>(v<0?"-":"")+"₹"+(Math.abs(v)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+function price(c,m,q){const C=CUST[c],M=MAT[m],pc=(b,r)=>Math.round(b*r/100);
+const gross=M.price*100*q,k4=pc(gross,M.md),k7=pc(gross,C.disc),fr=M.freight*100*q,net=gross-k4-k7+fr,intra=C.st==="MH";
+const cg=intra?pc(net,9):0,sg=intra?pc(net,9):0,ig=intra?0:pc(net,18);
+return{gross,k4,k7,fr,net,cg,sg,ig,tax:cg+sg+ig,total:net+cg+sg+ig,cost:M.cost*100*q,intra}}
+const table=(h,rows,num=[])=>`<div class="scroll"><table><tr>${h.map((x,i)=>`<th class="${num.includes(i)?"n":""}">${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${num.includes(i)?"n":""}">${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
+function priceRows(p,M,C){return[["PPR0","List price",p.gross],["K004",`Material discount ${M.md}%`,-p.k4],["K007",`Customer discount ${C.disc}%`,-p.k7],["KF00","Freight",p.fr],["","<b>Net value</b>",p.net],["JOCG","CGST 9%",p.cg],["JOSG","SGST 9%",p.sg],["JOIG","IGST 18%",p.ig],["","<b>Total</b>",p.total],["PCIP","Cost (statistical)",p.cost]].map(r=>[r[0],r[1],inr(r[2])])}
+let S={c:"mum",m:"mx",q:20,stage:0,rel:false};
+const blocked=()=>{const C=CUST[S.c];return C.exp*100+price(S.c,S.m,S.q).total>C.limit*100};
+const STEPS=[["Sales order","VA01 · type OR","100000101"],["Credit check","Credit management",""],["Delivery","VL01N · type LF","80000101"],["Goods issue","Movement 601","4900000101"],["Billing","VF01 · type F2","90000101"],["Payment","F-28","1400000101"]];
+function journal(){const p=price(S.c,S.m,S.q),M=MAT[S.m],out=[];
+const t=(title,l)=>{const dr=l.reduce((a,x)=>a+x[2],0),cr=l.reduce((a,x)=>a+x[3],0);out.push(`<div class="card"><h3>${title}</h3>`+table(["G/L","Account","Debit","Credit"],l.filter(x=>x[2]||x[3]).map(x=>[x[0],x[1],x[2]?inr(x[2]):"",x[3]?inr(x[3]):""]).concat([["","<b>Total</b>",`<b>${inr(dr)}</b>`,`<b>${inr(cr)}</b>`]]),[2,3])+"</div>")};
+if(S.stage>=6)t("Payment 1400000101",[["11000100","Bank",p.total,0],["12100000","Customer receivable",0,p.total]]);
+if(S.stage>=5)t("Billing document 90000101 to FI",[["12100000","Customer receivable",p.total,0],["42000100","Sales discounts (ERS)",p.k4+p.k7,0],[M.aag==="01"?"41000100":"41000200",(M.aag==="01"?"Kitchen":"Cooling")+" sales (ERL)",0,p.gross],["43000100","Freight income (ERF)",0,p.fr],["22000100","CGST output",0,p.cg],["22000200","SGST output",0,p.sg],["22000300","IGST output",0,p.ig]]);
+if(S.stage>=4)t("Goods issue 4900000101",[["51000100","Cost of goods sold",p.cost,0],["13400000","Finished goods stock",0,p.cost]]);
+return out.join("")||'<div class="card">Accounting entries appear here from goods issue onwards. An order and a delivery post nothing to the ledger.</div>'}
+function sim(){const C=CUST[S.c],M=MAT[S.m],p=price(S.c,S.m,S.q),b=S.stage>=2&&blocked()&&!S.rel;
+const opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}" ${k===v?"selected":""}>${x.n}</option>`).join("");
+const next=["Create sales order","Run credit check","Create delivery","Post goods issue","Create billing document","Post payment"][S.stage];
+return`<h2>Run an order</h2><p class="sub">Change the customer, material or quantity, then step through the process. Try 20 mixers for Pune Kitchen Mart to trigger a credit block.</p>
+<div class="flow">${STEPS.map((s,i)=>{const bk=i===1&&b,done=i<S.stage&&!bk;return`<div class="step ${bk?"blk":done?"done":i===S.stage?"next":""}"><b>${s[0]}</b>${s[1]}<em>${bk?"Blocked (B)":done?(i===1?(S.rel?"Released (D)":"Approved (A)"):s[2]):"Waiting"}</em></div>`}).join("")}</div>
+${b?`<div class="msg bad">Exposure ${inr(C.exp*100)} plus this order ${inr(p.total)} is over the limit of ${inr(C.limit*100)}. Delivery cannot be created until a credit manager releases the order (VKM1).</div>`:""}
+<div class="grid"><div><div class="card"><label>Customer (Business Partner)<select id="c" ${S.stage?"disabled":""}>${opt(CUST,S.c)}</select></label>
+<label>Material<select id="m" ${S.stage?"disabled":""}>${opt(MAT,S.m)}</select></label>
+<label>Quantity<input id="q" type="number" min="1" max="500" value="${S.q}" ${S.stage?"disabled":""}></label>
+${b?'<button id="rel">Release as credit manager</button> ':S.stage<6?`<button id="go">${next}</button> `:""}<button class="g" id="reset">Start over</button></div>
+<div class="card"><h3>Determined by configuration</h3>${table(["Setting","Result"],[["Sales area",`SHSO / 10 / ${M.aag==="01"?"10":"20"}`],["Plant and shipping point","SH01 / SPPU"],["Ship-to region",`${C.city}, ${C.st}`],["Tax type",p.intra?"CGST + SGST":"IGST"],["Pricing procedure","ZSHS01"]])}</div></div>
+<div class="card"><h3>Price waterfall</h3>${table(["Type","Condition","Amount"],priceRows(p,M,C),[2])}<p>Margin before freight and tax: <b>${inr(p.gross-p.k4-p.k7-p.cost)}</b></p></div></div>
+<h3>Accounting documents</h3>${journal()}`}
+const NODES=[["Company code SH01",0,"OX02","Legal entity that owns the books. Currency INR."],["Sales organisation SHSO",1,"OVX5, OVX3","Sells and is liable for goods. Assigned to company code SH01."],["Channel 10 Dealer",2,"OVXI, OVXK","Route for dealer sales."],["Channel 20 Online",2,"OVXI, OVXK","Route for direct online sales."],["Division 10 Kitchen",2,"OVXB, OVXA","Mixers and cooktops."],["Division 20 Cooling",2,"OVXB, OVXA","Air conditioners."],["Plant SH01 Pune",1,"OX10, OX18, OVX6","Makes and stores goods."],["Storage location FG01",2,"OX09","Finished goods stock."],["Shipping point SPPU",2,"OVXD, OVXC","Where deliveries leave from."]];
+let node=0;
+function org(){const n=NODES[node];return`<h2>Enterprise structure</h2><p class="sub">Select a unit to see what it does and where it is configured.</p><div class="grid"><div class="card tree">${NODES.map((x,i)=>`<button data-n="${i}" aria-pressed="${i===node}" style="margin-left:${x[1]*22}px">${x[0]}</button>`).join("")}</div><div class="card"><h3>${n[0]}</h3><p>${n[3]}</p><p>Transactions: <code>${n[2]}</code></p></div></div>`}
+let V={c:"01",m:"01",k:"ERL"};
+function vkoa(){const hit=V.k==="ERL"?{t:"001",g:V.c==="02"?"41000900 Export sales":V.m==="01"?"41000100 Kitchen sales":"41000200 Cooling sales"}:{t:"005",g:V.k==="ERS"?"42000100 Sales discounts":"43000100 Freight income"};
+const sel=(id,l,o)=>`<label>${l}<select id="${id}">${o.map(([v,t])=>`<option value="${v}" ${V[id.slice(1)]===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
+return`<h2>Account determination explorer</h2><p class="sub">See which VKOA table answers, and which G/L account billing would post to.</p><div class="grid"><div class="card">${sel("vc","Customer account assignment group",[["01","01 Domestic"],["02","02 Export"]])}${sel("vm","Material account assignment group",[["01","01 Kitchen"],["02","02 Cooling"]])}${sel("vk","Account key",[["ERL","ERL Revenue"],["ERS","ERS Sales deductions"],["ERF","ERF Freight"]])}</div>
+<div class="card"><h3>Access sequence KOFI</h3>${table(["Table","Key combination","Result"],["001","002","003","004","005"].map((t,i)=>[t,["Customer + material + key","Customer + key","Material + key","General","Account key only"][i],t===hit.t?'<span class="pill" style="color:var(--ok)">Match</span>':t<hit.t?"No record":"Not read"]))}<p class="kpi">${hit.g}</p></div></div>`}
+let doc=Object.keys(DOCS)[0];
+function md(s){const f=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
+return s.trim().split(/\n\n+/).map(b=>{const L=b.split("\n");let out="";while(L.length&&L[0].startsWith("#")){const h=L.shift(),n=h.match(/^#+/)[0].length;out+=`<h${n}>${f(h.slice(n+1))}</h${n}>`}if(!L.length)return out;
+if(L[0].startsWith("|")){const r=L.filter(l=>!/^\|[-| ]+$/.test(l)).map(l=>l.slice(1,-1).split("|").map(x=>f(x.trim())));return out+table(r[0],r.slice(1))}
+if(/^(- |\d+\. )/.test(L[0])){const t=L[0][0]==="-"?"ul":"ol";return out+`<${t}>${L.map(l=>`<li>${f(l.replace(/^(- |\d+\. )/,""))}</li>`).join("")}</${t}>`}
+return out+`<p>${f(L.join(" "))}</p>`}).join("")}
+function guides(){return`<h2>Configuration guides and functional spec</h2><p class="sub">The same text ships as Markdown files in the project folder.</p><div class="docnav">${Object.keys(DOCS).map(k=>`<button class="${k===doc?"":"g"}" data-d="${k}">${k.split("/")[1].replace(".md","").replace(/-/g," ")}</button>`).join("")}</div><div class="card md">${md(DOCS[doc])}</div>`}
+const tot=(c,m,q)=>inr(price(c,m,q).total);
+const UAT=[["TC01","Intra-state order prices with CGST and SGST","mum","mx",20,`Total ${tot("mum","mx",20)}, IGST zero`],["TC02","Inter-state order prices with IGST","blr","ac",5,`Total ${tot("blr","ac",5)}, CGST and SGST zero`],["TC03","Order over credit limit is blocked","pune","mx",20,"Credit status B, delivery not possible"],["TC04","Released order continues to delivery","pune","mx",20,"Credit status D, delivery created"],["TC05","Cooling revenue posts to its own account","mum","ac",2,"ERL posts to G/L 41000200"],["TC06","Billing journal balances","blr","ic",30,"Total debit equals total credit"],["TC07","Payment clears the receivable","mum","ic",10,"Receivable 12100000 nets to zero"]];
+let R={};try{R=JSON.parse(localStorage.getItem("uat"))||{}}catch(e){}
+function uat(){const n=v=>UAT.filter(u=>R[u[0]]===v).length;return`<h2>End-to-end test scripts</h2><p class="sub">Load a scenario into the simulator, run it, then record what you saw. Results start empty and stay in this browser. They test this simulator, not an SAP system.</p>
+<div class="card"><span class="kpi">${n("Pass")} passed · ${n("Fail")} failed · ${UAT.length-n("Pass")-n("Fail")} not run</span></div>
+${UAT.map(u=>`<div class="card"><h3>${u[0]} · ${u[1]}</h3><p>${CUST[u[2]].n}, ${u[4]} × ${MAT[u[3]].n}<br>Expected: <b>${u[5]}</b></p><button class="g" data-load="${u[0]}">Load scenario</button><label style="margin-top:10px">Result<select id="r${u[0]}" data-r="${u[0]}">${["Not run","Pass","Fail"].map(x=>`<option ${(R[u[0]]||"Not run")===x?"selected":""}>${x}</option>`).join("")}</select></label></div>`).join("")}`}
+const TABS={order:["Run an order",sim],structure:["Org structure",org],accounts:["Account determination",vkoa],guides:["Guides and spec",guides],tests:["Test scripts",uat]};
+let tab="order";
+function render(){$("#nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<a href="#${k}" class="${k===tab?"on":""}">${v[0]}</a>`).join("");$("#main").innerHTML=TABS[tab][1]()}
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);tab=TABS[h]?h:"order";render()});
+$("#main").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+if(t.id==="go"){S.stage++}else if(t.id==="rel"){S.rel=true}else if(t.id==="reset"){S.stage=0;S.rel=false}
+else if(d.n)node=+d.n;else if(d.d)doc=d.d;else if(d.load){const u=UAT.find(x=>x[0]===d.load);S={c:u[2],m:u[3],q:u[4],stage:0,rel:false};tab="order";location.hash="order"}render()});
+$("#main").addEventListener("change",e=>{const t=e.target;if(t.id==="c")S.c=t.value;else if(t.id==="m")S.m=t.value;else if(t.id==="q")S.q=Math.min(500,Math.max(1,Math.floor(+t.value)||1));
+else if(t.id[0]==="v")V[t.id.slice(1)]=t.value;else if(t.dataset.r){R[t.dataset.r]=t.value;try{localStorage.setItem("uat",JSON.stringify(R))}catch(x){}}render()});
+if(OWNER)$("#by").textContent="Designed by "+OWNER+".";
+tab=TABS[location.hash.slice(1)]?location.hash.slice(1):"order";render();
+</script>
+</body></html>
